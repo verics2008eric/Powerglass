@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerGlass – Energy-producing smart windows</title>
+<meta name="description" content="PowerGlass turns ordinary windows into small power stations while still letting daylight in.">
+<style>
+:root{
+  --navy:#0F3D7D;
+  --navy-deep:#0A2A57;
+  --teal:#067F85;
+  --teal-soft:#06B0B4;
+  --sun:#F9C326;
+  --bg:#F6F9FC;
+  --paper:#FFFFFF;
+  --ink:#10243E;
+  --muted:#4F627A;
+  --line:#DCE5EF;
+  --sky:#E4F1FA;
+  --radius:14px;
+  --font:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.6;font-size:17px;-webkit-text-size-adjust:100%}
+h1,h2,h3{line-height:1.15;margin:0 0 .5em;color:var(--navy);letter-spacing:-.01em}
+h1{font-size:clamp(2.3rem,7vw,4rem);font-weight:700}
+h2{font-size:clamp(1.6rem,4.5vw,2.3rem);font-weight:700}
+h3{font-size:1.2rem;font-weight:650}
+p{margin:0 0 1em;max-width:62ch}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--navy);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1080px,100% - 2.5rem);margin-inline:auto}
+
+/* header */
+header.site{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-weight:700;font-size:1.25rem;color:var(--navy)}
+.brand b{color:var(--teal)}
+nav.main{display:flex;gap:.25rem;flex-wrap:wrap}
+nav.main a{padding:.5rem .85rem;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:550;font-size:.97rem}
+nav.main a:hover{background:var(--sky)}
+nav.main a[aria-current="page"]{background:var(--navy);color:#fff}
+
+/* pages */
+main{min-height:70vh}
+.page{display:none}
+.page.active{display:block}
+section.block{padding:clamp(2.5rem,7vw,4.5rem) 0}
+.lead{font-size:1.15rem;color:var(--muted)}
+
+/* buttons */
+.btn{display:inline-block;padding:.85rem 1.4rem;border-radius:999px;font-weight:650;text-decoration:none;border:2px solid var(--navy);background:var(--navy);color:#fff;font-size:1rem;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--navy-deep);border-color:var(--navy-deep)}
+.btn.ghost{background:transparent;color:var(--navy)}
+.btn.ghost:hover{background:var(--sky)}
+.actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.4rem}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--sky),var(--bg));padding:clamp(2rem,6vw,4rem) 0 clamp(2.5rem,6vw,4.5rem)}
+.hero-grid{display:grid;gap:2.2rem;align-items:center}
+@media(min-width:860px){.hero-grid{grid-template-columns:1.05fr .95fr}}
+.window-art{width:100%;max-width:440px;margin-inline:auto;display:block}
+.window-art .wash{animation:wash 3.2s ease-out 1 both}
+@keyframes wash{from{opacity:0}to{opacity:.16}}
+@media(prefers-reduced-motion:reduce){.window-art .wash{animation:none;opacity:.16}html{scroll-behavior:auto}}
+
+/* calculator */
+.calc{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(1.2rem,4vw,2rem);display:grid;gap:1.6rem}
+@media(min-width:760px){.calc{grid-template-columns:1fr 1fr;align-items:center}}
+.field{margin-bottom:1.2rem}
+.field label{display:flex;justify-content:space-between;font-weight:600;margin-bottom:.4rem}
+.field output{color:var(--teal);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--navy);height:28px}
+.result{background:var(--navy);color:#fff;border-radius:var(--radius);padding:1.5rem}
+.result .big{font-size:clamp(2.4rem,9vw,3.4rem);font-weight:700;line-height:1;color:var(--sun)}
+.result p{margin:.5rem 0 0;color:#E8F0FA}
+.result small{display:block;margin-top:1rem;color:#C5D5EA;font-size:.85rem;line-height:1.4}
+
+/* three step */
+.steps{display:grid;gap:1.2rem}
+@media(min-width:760px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem}
+.step svg{width:100%;height:96px;margin-bottom:.6rem}
+.step p{margin:0;color:var(--muted);font-size:.98rem}
+
+/* products */
+.product{display:grid;gap:1.4rem;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(1.2rem,4vw,2rem);margin-bottom:1.4rem}
+@media(min-width:800px){.product{grid-template-columns:280px 1fr;gap:2rem;align-items:start}}
+.art{display:block;width:100%;max-width:340px;height:auto;aspect-ratio:6/5;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#E4F1FA}
+.spec{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1.2rem;margin:1rem 0 0;padding:1rem 0 0;border-top:1px solid var(--line)}
+.spec dt{color:var(--muted);font-size:.95rem}
+.spec dd{margin:0;font-weight:600}
+.note{color:var(--muted);font-size:.92rem}
+
+/* advantages */
+.adv{display:grid;gap:0;border-top:1px solid var(--line)}
+.adv article{display:grid;gap:.4rem 2rem;padding:1.4rem 0;border-bottom:1px solid var(--line)}
+@media(min-width:760px){.adv article{grid-template-columns:260px 1fr}}
+.adv h3{margin:0}
+.adv p{margin:0;color:var(--muted)}
+.small-print{margin-top:3.5rem;padding:1.2rem 1.4rem;border-left:4px solid var(--line);background:#EEF3F8;border-radius:0 10px 10px 0}
+.small-print h3{font-size:1rem;color:var(--ink);margin-bottom:.4rem}
+.small-print ul{margin:0;padding-left:1.2rem;color:var(--muted);font-size:.95rem}
+.small-print li{margin:.25rem 0}
+
+/* support */
+.plans{display:grid;gap:1rem}
+@media(min-width:760px){.plans{grid-template-columns:repeat(3,1fr)}}
+.plan{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:1.3rem}
+.plan.pick{border:2px solid var(--teal)}
+.plan ul{padding-left:1.1rem;margin:.6rem 0 0;color:var(--muted);font-size:.97rem}
+.two-col{display:grid;gap:2rem}
+@media(min-width:860px){.two-col{grid-template-columns:1fr 1fr}}
+form.repair{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:1.4rem}
+form.repair label{display:block;font-weight:600;margin:.9rem 0 .3rem}
+form.repair label:first-child{margin-top:0}
+form.repair input,form.repair select,form.repair textarea{width:100%;padding:.7rem .8rem;border:1.5px solid #B7C4D4;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+form.repair textarea{min-height:90px;resize:vertical}
+.confirm{display:none;margin-top:1rem;padding:1rem;border-radius:10px;background:#E3F6F1;border:1px solid #9AD9C9;color:#0B4A3B}
+.confirm.show{display:block}
+.centres-head{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.centres-head select{padding:.6rem .8rem;border:1.5px solid #B7C4D4;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.centre{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;margin-bottom:.8rem}
+.centre h3{margin:0 0 .2rem;font-size:1.08rem}
+.centre p{margin:0;color:var(--muted);font-size:.96rem}
+.tag{display:inline-block;margin-top:.5rem;padding:.15rem .6rem;border-radius:999px;font-size:.85rem;font-weight:600;background:var(--sky);color:var(--navy)}
+
+/* band + footer */
+.band{background:var(--navy);color:#fff;padding:clamp(2.2rem,6vw,3.5rem) 0}
+.band h2{color:#fff}
+.band p{color:#DCE8F7}
+.band .btn{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.band .btn:hover{background:#ffd34d;border-color:#ffd34d}
+footer.site{padding:2rem 0 3rem;color:var(--muted);font-size:.93rem;border-top:1px solid var(--line);background:var(--paper)}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="#home" aria-label="PowerGlass home">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="4" y="4" width="26" height="26" rx="3" fill="#E4F1FA" stroke="#0F3D7D" stroke-width="3"/>
+        <path d="M17 4v26M4 17h26" stroke="#0F3D7D" stroke-width="2"/>
+        <path d="M19 8l-5 9h4l-3 9 7-11h-4z" fill="#F9C326" stroke="#0F3D7D" stroke-width="1" stroke-linejoin="round"/>
+      </svg>
+      <span>Power<b>Glass</b></span>
+    </a>
+    <nav class="main" aria-label="Main">
+      <a href="#home">Home</a>
+      <a href="#products">Products</a>
+      <a href="#advantages">Advantages</a>
+      <a href="#support">Support &amp; repair</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<!-- HOME -->
+<div class="page" id="page-home" data-title="PowerGlass – Your windows, now powered up">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Your windows, now powered up.</h1>
+        <p class="lead">PowerGlass turns the glass in homes, colleges, offices and malls into quiet little power stations, while daylight still comes through.</p>
+        <div class="actions">
+          <a class="btn" href="#products">See the products</a>
+          <a class="btn ghost" href="#advantages">Why PowerGlass</a>
+        </div>
+      </div>
+      <svg class="window-art" viewBox="0 0 440 400" role="img" aria-label="A window pane with solar cells catching sunlight and sending electricity to a building">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE0F5"/><stop offset="1" stop-color="#E9F5FC"/></linearGradient>
+          <clipPath id="paneClip"><rect x="110" y="70" width="230" height="290" rx="6"/></clipPath>
+        </defs>
+        <circle cx="64" cy="64" r="30" fill="#F9C326"/>
+        <g stroke="#F9C326" stroke-width="5" stroke-linecap="round">
+          <path d="M64 12v12M64 104v12M12 64h12M104 64h12M27 27l9 9M92 92l9 9M101 27l-9 9M36 92l-9 9"/>
+        </g>
+        <rect x="100" y="60" width="250" height="310" rx="10" fill="#0F3D7D"/>
+        <rect x="110" y="70" width="230" height="290" rx="6" fill="url(#sky)"/>
+        <g clip-path="url(#paneClip)">
+          <g stroke="#0F3D7D" stroke-opacity=".28" stroke-width="1.5">
+            <path d="M110 118h230M110 166h230M110 214h230M110 262h230M110 310h230"/>
+            <path d="M148 70v290M186 70v290M224 70v290M262 70v290M300 70v290"/>
+          </g>
+          <rect class="wash" x="110" y="70" width="230" height="290" fill="#F9C326"/>
+          <path d="M110 360V300l50-18 40 12 50-24 40 10 50-26v106z" fill="#9CCFA6" opacity=".75"/>
+          <rect x="150" y="250" width="22" height="60" fill="#7FA9C9" opacity=".7"/>
+          <rect x="182" y="232" width="26" height="78" fill="#6C98BB" opacity=".7"/>
+          <rect x="218" y="262" width="20" height="48" fill="#7FA9C9" opacity=".7"/>
+        </g>
+        <path d="M225 70v290" stroke="#0F3D7D" stroke-width="4"/>
+        <g fill="none" stroke="#F9C326" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M350 215h40v60"/>
+        </g>
+        <path d="M391 288l-9 14h7l-4 16 12-18h-8l5-12z" fill="#F9C326" stroke="#0F3D7D" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>How much could your windows make?</h2>
+      <p class="lead">Move the sliders to see a rough idea of daily output. It is an illustration, not a quote.</p>
+      <div class="calc">
+        <div>
+          <div class="field">
+            <label for="area">Glass area facing the sun <output id="areaOut">12 m²</output></label>
+            <input id="area" type="range" min="2" max="80" value="12">
+          </div>
+          <div class="field">
+            <label for="sun">Strong sunlight per day <output id="sunOut">5 hours</output></label>
+            <input id="sun" type="range" min="3" max="8" step="0.5" value="5">
+          </div>
+          <p class="note">Why this matters: a classroom wall, a shop front and a mall atrium all have glass that is already there.</p>
+        </div>
+        <div class="result" aria-live="polite">
+          <div class="big"><span id="kwh">4.8</span> kWh</div>
+          <p>per day, about <strong id="fans">8</strong> ceiling fans running for 8 hours, or <strong id="month">144</strong> kWh a month.</p>
+          <small>Assumes a concept efficiency of about 8% and full sun on the glass. Real output depends on direction, shade and weather.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div class="step">
+          <svg viewBox="0 0 160 96" role="img" aria-label="Sun with rays pointing at a window"><circle cx="34" cy="30" r="14" fill="#F9C326"/><g stroke="#F9C326" stroke-width="3" stroke-linecap="round"><path d="M34 6v6M34 48v6M10 30h6M52 30h6M17 13l4 4M47 43l4 4M51 13l-4 4M17 47l4-4"/></g><rect x="100" y="14" width="44" height="68" rx="3" fill="#E4F1FA" stroke="#0F3D7D" stroke-width="3"/><path d="M122 14v68M100 48h44" stroke="#0F3D7D" stroke-width="1.5"/><path d="M54 40l36 10M54 30l36 0" stroke="#F9C326" stroke-width="3" stroke-linecap="round"/></svg>
+          <h3>Sunlight arrives</h3>
+          <p>Light hits the PowerGlass window like any other glass.</p>
+        </div>
+        <div class="step">
+          <svg viewBox="0 0 160 96" role="img" aria-label="Glass layer splitting light into see-through light and electricity"><rect x="62" y="8" width="36" height="80" rx="3" fill="#E4F1FA" stroke="#0F3D7D" stroke-width="3"/><path d="M62 28h36M62 48h36M62 68h36" stroke="#0F3D7D" stroke-opacity=".4" stroke-width="1.5"/><path d="M10 48h46" stroke="#F9C326" stroke-width="4" stroke-linecap="round"/><path d="M104 36h44" stroke="#9CCFA6" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 8"/><path d="M104 62h20l0 18" stroke="#067F85" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          <h3>The glass splits it</h3>
+          <p>A thin see-through layer turns part of the light into electricity. The rest passes through as daylight.</p>
+        </div>
+        <div class="step">
+          <svg viewBox="0 0 160 96" role="img" aria-label="Electricity flowing to a lamp and a fan"><path d="M14 48h44" stroke="#067F85" stroke-width="4" stroke-linecap="round"/><path d="M96 14l-14 26h12l-8 28 26-34h-14l10-20z" fill="#F9C326" stroke="#0F3D7D" stroke-width="2" stroke-linejoin="round"/><circle cx="136" cy="48" r="14" fill="none" stroke="#0F3D7D" stroke-width="3"/><path d="M136 34v28M122 48h28" stroke="#0F3D7D" stroke-width="3"/></svg>
+          <h3>The building uses it</h3>
+          <p>Power goes to lights, fans and devices, so less comes from the grid.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>See the world. Power the future.</h2>
+      <p>Pick a model for your building, or ask our team to check your windows.</p>
+      <a class="btn" href="#products">Browse the range</a>
+    </div>
+  </section>
+</div>
+
+<!-- PRODUCTS -->
+<div class="page" id="page-products" data-title="PowerGlass – Products">
+  <section class="block">
+    <div class="wrap">
+      <h1 style="font-size:clamp(2rem,6vw,3rem)">Three ways to power a window</h1>
+      <p class="lead">More power means a slightly deeper tint. Choose the balance that suits your space.</p>
+
+      <article class="product">
+        <img class="art" src="https://images.unsplash.com/photo-1455130785140-86af3c2b5234?auto=format&fit=crop&w=800&h=667&q=75" alt="Modern glass-walled house with large windows" loading="lazy" width="800" height="667">
+        <div>
+          <h2 style="font-size:1.6rem">PowerGlass Home</h2>
+          <p>For flats, houses and school or college classrooms. Clearest view and the lightest tint.</p>
+          <dl class="spec">
+            <dt>Best for</dt><dd>Homes, classrooms, small shops</dd>
+            <dt>Daylight let through</dt><dd>About 65%</dd>
+            <dt>Peak output</dt><dd>About 75 W per m²</dd>
+            <dt>Comes with</dt><dd>Standard frames, simple output meter</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="product">
+        <img class="art" src="https://images.unsplash.com/photo-1710266211516-b300b6287ded?auto=format&fit=crop&w=800&h=667&q=75" alt="University building with large glass windows" loading="lazy" width="800" height="667">
+        <div>
+          <h2 style="font-size:1.6rem">PowerGlass Campus</h2>
+          <p>For offices, labs and college buildings with big south and west facing windows.</p>
+          <dl class="spec">
+            <dt>Best for</dt><dd>Offices, colleges, hospitals</dd>
+            <dt>Daylight let through</dt><dd>About 55%</dd>
+            <dt>Peak output</dt><dd>About 85 W per m²</dd>
+            <dt>Comes with</dt><dd>Energy dashboard, glare reduction</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="product">
+        <img class="art" src="https://images.unsplash.com/photo-1751009742861-79097d631b40?auto=format&fit=crop&w=800&h=667&q=75" alt="Tall glass curtain-wall building reflecting the sky" loading="lazy" width="800" height="667">
+        <div>
+          <h2 style="font-size:1.6rem">PowerGlass Façade</h2>
+          <p>Floor-to-roof glass walls for malls, towers and airports, made to custom sizes.</p>
+          <dl class="spec">
+            <dt>Best for</dt><dd>Malls, towers, transport hubs</dd>
+            <dt>Daylight let through</dt><dd>About 45%</dd>
+            <dt>Peak output</dt><dd>About 95 W per m²</dd>
+            <dt>Comes with</dt><dd>Custom sizing, building-wide monitoring</dd>
+          </dl>
+        </div>
+      </article>
+
+      <p class="note">PowerGlass is a student concept project. All figures are illustrative and no real products are on sale.</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <h2>Not sure which one fits?</h2>
+      <p>Tell our team about your building and we will suggest a model.</p>
+      <a class="btn" href="#support">Contact support</a>
+    </div>
+  </section>
+</div>
+
+<!-- ADVANTAGES -->
+<div class="page" id="page-advantages" data-title="PowerGlass – Advantages">
+  <section class="block">
+    <div class="wrap">
+      <h1 style="font-size:clamp(2rem,6vw,3rem)">Why use your windows for power</h1>
+      <p class="lead">Roofs fill up fast. Glass is everywhere, and it is already paid for.</p>
+
+      <div class="adv">
+        <article>
+          <h3>Clean electricity</h3>
+          <p>Sunlight becomes power with no fuel and no running emissions, every sunny day.</p>
+        </article>
+        <article>
+          <h3>Daylight stays</h3>
+          <p>Rooms stay bright, so you can still switch off lights in the daytime.</p>
+        </article>
+        <article>
+          <h3>Saves roof space</h3>
+          <p>Tall buildings have small roofs but huge walls of glass. PowerGlass puts that surface to work.</p>
+        </article>
+        <article>
+          <h3>Lower electricity bills</h3>
+          <p>Power made on site is power you do not buy from the grid, and the saving grows with the building.</p>
+        </article>
+        <article>
+          <h3>Smaller carbon footprint</h3>
+          <p>Every unit made on the window is a unit the grid does not have to supply.</p>
+        </article>
+        <article>
+          <h3>Looks like normal glass</h3>
+          <p>A light tint and fine lines. No bulky panels bolted onto the building.</p>
+        </article>
+        <article>
+          <h3>Keeps rooms cooler</h3>
+          <p>The tinted layer absorbs part of the sun's energy before it enters, so rooms heat up less and air conditioners work less.</p>
+        </article>
+        <article>
+          <h3>Power where it is used</h3>
+          <p>Electricity is made right at the building, so none is lost travelling long distances along power lines.</p>
+        </article>
+        <article>
+          <h3>Quiet, with little upkeep</h3>
+          <p>No moving parts and no noise. Cleaning the glass and an occasional check is most of the care it needs.</p>
+        </article>
+        <article>
+          <h3>Gentler on interiors</h3>
+          <p>The coating can cut some of the UV light that fades furniture, books and displays.</p>
+        </article>
+        <article>
+          <h3>Supports green building goals</h3>
+          <p>On-site renewable power can help colleges, offices and malls meet their sustainability targets.</p>
+        </article>
+        <article>
+          <h3>Works alongside rooftop solar</h3>
+          <p>Keep your roof panels and add PowerGlass to the walls for extra output from the same building.</p>
+        </article>
+      </div>
+
+      <aside class="small-print" aria-label="Things to keep in mind">
+        <h3>Good to know</h3>
+        <ul>
+          <li>A window makes less power than the same area of rooftop panels.</li>
+          <li>Upfront cost is higher than ordinary glass, and payback takes time.</li>
+          <li>Output drops on cloudy days and for shaded or north-facing windows.</li>
+          <li>Glass carries a light tint, deeper on higher-output models.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<!-- SUPPORT -->
+<div class="page" id="page-support" data-title="PowerGlass – Support and repair">
+  <section class="block">
+    <div class="wrap">
+      <h1 style="font-size:clamp(2rem,6vw,3rem)">Customer care and repair</h1>
+      <p class="lead">Help for every PowerGlass window, from a cracked pane to a dashboard that will not load.</p>
+
+      <h2 style="margin-top:2.2rem">Care plans</h2>
+      <div class="plans">
+        <div class="plan">
+          <h3>Basic</h3>
+          <ul><li>Phone and chat help</li><li>Yearly cleaning visit</li><li>Parts warranty</li></ul>
+        </div>
+        <div class="plan pick">
+          <h3>Plus</h3>
+          <ul><li>Everything in Basic</li><li>Output check twice a year</li><li>Repairs within 3 working days</li></ul>
+        </div>
+        <div class="plan">
+          <h3>Campus care</h3>
+          <ul><li>Everything in Plus</li><li>On-site technician</li><li>Monthly performance report</li></ul>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:3rem">
+        <div>
+          <h2>Book a repair</h2>
+          <form class="repair" id="repairForm" novalidate>
+            <label for="name">Your name</label>
+            <input id="name" name="name" autocomplete="name" required>
+            <label for="city">Nearest centre</label>
+            <select id="city" name="city"></select>
+            <label for="issue">What is the problem?</label>
+            <select id="issue" name="issue">
+              <option>Cracked or chipped glass</option>
+              <option>Output is lower than usual</option>
+              <option>Energy meter or dashboard issue</option>
+              <option>Frame or seal leak</option>
+              <option>Something else</option>
+            </select>
+            <label for="date">Preferred date</label>
+            <input id="date" name="date" type="date">
+            <label for="details">Details (optional)</label>
+            <textarea id="details" name="details"></textarea>
+            <div class="actions"><button class="btn" type="submit">Request repair visit</button></div>
+            <div class="confirm" id="confirm" role="status"></div>
+            <p class="note" style="margin-top:1rem">Demo form. Nothing is sent anywhere.</p>
+          </form>
+        </div>
+
+        <div>
+          <div class="centres-head">
+            <h2 style="margin:0">Service centres</h2>
+            <div>
+              <label for="filter" class="note" style="display:block">Show</label>
+              <select id="filter"></select>
+            </div>
+          </div>
+          <div id="centres"></div>
+          <p class="note">Sample centres with made-up addresses. Helpline: 1800 000 0000 (demo).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p style="margin:0 0 .4rem"><strong>PowerGlass</strong> – Your windows, now powered up.</p>
+    <p style="margin:0">A student concept project. Products, figures, prices and locations on this site are fictional.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* ---------- routing ---------- */
+  var pages=['home','products','advantages','support'];
+  var main=document.getElementById('main');
+  function show(){
+    var h=(location.hash||'#home').replace('#','');
+    if(pages.indexOf(h)<0)h='home';
+    pages.forEach(function(p){
+      document.getElementById('page-'+p).classList.toggle('active',p===h);
+    });
+    document.querySelectorAll('nav.main a').forEach(function(a){
+      if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    });
+    document.title=document.getElementById('page-'+h).dataset.title;
+    window.scrollTo(0,0);
+    main.focus({preventScroll:true});
+  }
+  window.addEventListener('hashchange',show);
+  show();
+
+  /* ---------- output estimate ---------- */
+  var area=document.getElementById('area'),sun=document.getElementById('sun');
+  function calc(){
+    var a=+area.value,s=+sun.value;
+    var kwh=a*s*1*0.08;             /* m2 x hours x 1 kW/m2 x 8% */
+    document.getElementById('areaOut').textContent=a+' m²';
+    document.getElementById('sunOut').textContent=s+' hours';
+    document.getElementById('kwh').textContent=kwh.toFixed(1);
+    document.getElementById('fans').textContent=Math.max(1,Math.round(kwh/0.6));
+    document.getElementById('month').textContent=Math.round(kwh*30);
+  }
+  area.addEventListener('input',calc);sun.addEventListener('input',calc);calc();
+
+  /* ---------- service centres ---------- */
+  var centres=[
+    {city:'Mumbai',name:'Borivali Service Centre',addr:'Sunline Park, 12 Station Approach Road, Borivali West',hours:'Mon–Sat, 9:00–18:00',kind:'Repairs and care plans'},
+    {city:'Mumbai',name:'Andheri Service Centre',addr:'Clearview House, 4 Link Road, Andheri West',hours:'Mon–Sat, 9:30–18:30',kind:'Repairs and showroom'},
+    {city:'Navi Mumbai',name:'Vashi Service Centre',addr:'Brightpane Plaza, Sector 17, Vashi',hours:'Mon–Sat, 10:00–18:00',kind:'Repairs'},
+    {city:'Pune',name:'Kothrud Service Centre',addr:'Daylight Arcade, 21 Paud Road, Kothrud',hours:'Mon–Sat, 9:30–18:00',kind:'Repairs and care plans'},
+    {city:'Bengaluru',name:'Whitefield Service Centre',addr:'Solis Tech Park, Block B, Whitefield',hours:'Mon–Sat, 9:00–18:00',kind:'Campus care and repairs'},
+    {city:'Delhi NCR',name:'Gurugram Service Centre',addr:'Glasshouse Tower, Sector 44, Gurugram',hours:'Mon–Sat, 9:00–19:00',kind:'Façade and campus care'}
+  ];
+  var cities=[];centres.forEach(function(c){if(cities.indexOf(c.city)<0)cities.push(c.city)});
+  var filter=document.getElementById('filter'),citySel=document.getElementById('city'),list=document.getElementById('centres');
+  filter.innerHTML='<option value="all">All cities</option>'+cities.map(function(c){return '<option>'+c+'</option>'}).join('');
+  citySel.innerHTML=centres.map(function(c){return '<option>'+c.name+'</option>'}).join('');
+  function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+  function render(){
+    var v=filter.value;
+    list.innerHTML=centres.filter(function(c){return v==='all'||c.city===v}).map(function(c){
+      return '<div class="centre"><h3>'+esc(c.name)+'</h3><p>'+esc(c.addr)+'</p><p>'+esc(c.hours)+'</p><span class="tag">'+esc(c.kind)+'</span></div>';
+    }).join('');
+  }
+  filter.addEventListener('change',render);render();
+
+  /* ---------- repair form (demo) ---------- */
+  document.getElementById('repairForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var n=document.getElementById('name').value.trim();
+    var box=document.getElementById('confirm');
+    if(!n){box.className='confirm show';box.style.background='#FDECEA';box.style.borderColor='#F2B8B5';box.style.color='#7A1C16';box.textContent='Enter your name so we know who to call.';document.getElementById('name').focus();return}
+    box.removeAttribute('style');
+    var id='PG-'+Math.floor(1000+Math.random()*9000);
+    box.className='confirm show';
+    box.textContent='Thanks, '+n+'. Your repair request '+id+' is booked for '+citySel.value+'. A technician will call you within one working day. (Demo only.)';
+  });
+})();
+</script>
+</body>
+</html>
